@@ -60,26 +60,26 @@ jobs:
       - name: Terraform Validate
         run: terraform validate
 
-  deploy:
-    name: "Deploy to AWS S3 & Refresh ASG"
-    needs: [validate-python, validate-terraform]
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-    permissions:
-      contents: read
-      id-token: write
-    concurrency:
-      group: retrograde-ec2-main
-      cancel-in-progress: false
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
-    env:
-      AWS_REGION: ${{ vars.AWS_REGION || 'us-east-1' }}
+  # deploy:
+  #   name: "Deploy to AWS S3 & Refresh ASG"
+  #   needs: [validate-python, validate-terraform]
+  #   if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+  #   permissions:
+  #     contents: read
+  #     id-token: write
+  #   concurrency:
+  #     group: retrograde-ec2-main
+  #     cancel-in-progress: false
+  #   runs-on: ubuntu-latest
+  #   timeout-minutes: 20
+  #   env:
+  #     AWS_REGION: ${{ vars.AWS_REGION || 'us-east-1' }}
 
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-        with:
-          persist-credentials: false
+  #   steps:
+  #     - name: Checkout repository
+  #       uses: actions/checkout@v4
+  #       with:
+  #         persist-credentials: false
 
       
       # - name: Debug OIDC claims
@@ -112,20 +112,20 @@ jobs:
       #     aws s3 sync static/ s3://$S3_BUCKET/static/
       #     aws s3 sync images/ s3://$S3_BUCKET/images/
 
-      - name: Trigger Auto Scaling Group Instance Refresh
-        run: |
-          set -euo pipefail
+      # - name: Trigger Auto Scaling Group Instance Refresh
+      #   run: |
+      #     set -euo pipefail
           
-          # Automatically discover the timestamped ASG name starting with 'retrograde-asg'
-          ASG_NAME=$(aws autoscaling describe-auto-scaling-groups --query "AutoScalingGroups[?starts_with(AutoScalingGroupName, 'retrograde-asg')].AutoScalingGroupName | [0]" --output text)
+      #     # Automatically discover the timestamped ASG name starting with 'retrograde-asg'
+      #     ASG_NAME=$(aws autoscaling describe-auto-scaling-groups --query "AutoScalingGroups[?starts_with(AutoScalingGroupName, 'retrograde-asg')].AutoScalingGroupName | [0]" --output text)
           
-          if [ -z "$ASG_NAME" ] || [ "$ASG_NAME" == "None" ]; then
-            echo "Error: Could not automatically locate the Auto Scaling Group."
-            exit 1
-          fi
+      #     if [ -z "$ASG_NAME" ] || [ "$ASG_NAME" == "None" ]; then
+      #       echo "Error: Could not automatically locate the Auto Scaling Group."
+      #       exit 1
+      #     fi
           
-          echo "Successfully discovered ASG: $ASG_NAME"
+      #     echo "Successfully discovered ASG: $ASG_NAME"
           
-          aws autoscaling start-instance-refresh \
-            --auto-scaling-group-name "$ASG_NAME" \
-            --preferences '{"MinHealthyPercentage": 50, "InstanceWarmup": 300}'
+      #     aws autoscaling start-instance-refresh \
+      #       --auto-scaling-group-name "$ASG_NAME" \
+      #       --preferences '{"MinHealthyPercentage": 50, "InstanceWarmup": 300}'
