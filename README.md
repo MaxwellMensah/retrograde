@@ -9,7 +9,6 @@ The cloud deployment demonstrates HTTPS delivery through CloudFront, load balanc
 
 
 - **Repository:** [MaxwellMensah/retrograde](https://github.com/MaxwellMensah/retrograde)
-- **Latest demonstrated URL:** [Open Retrograde](https://d26dnowt2i27ho.cloudfront.net/)
 - **Region:** `us-east-1`
 - **Team coordination:** Trello; completed by the project team
 
@@ -563,21 +562,6 @@ terraform -chdir=terraform destroy
 S3 is configured with `force_destroy = false`; unmanaged objects can prevent bucket deletion. Inspect and back up anything needed before removing remaining objects. Do not delete Terraform state as a substitute for destroying resources. Keep state available until cleanup completes and check for resources created outside this configuration.
 
 The VPC/subnets looked up as data sources are not owned by this deployment and are not removed by its destroy operation. CloudFront removal can take time. Logs managed by the configuration may also be removed; export required evidence before teardown.
-
-## Presentation and project handover
-
-The showcase follows the required presentation topics:
-
-1. Explain the customer problem and the academic portal's role.
-2. Walk through CloudFront → ALB → EC2 and the private S3 asset route.
-3. Explain the security boundaries and known limitations accurately.
-4. Demonstrate a GitHub Actions deployment and visible application change.
-5. Show the completed Trello board and team task history.
-6. Open the current HTTPS endpoint and demonstrate a candidate journey.
-7. Discuss Git/OIDC/SSH/deployment blockers and their resolutions.
-8. Explain lessons learned and future improvements.
-
-Handover includes source code, setup instructions, architecture diagram, completed Trello evidence, current demo URL, presentation slides and test evidence. A recorded demonstration is optional. Before presenting, replace screenshots and URLs from earlier destroyed deployments and check that the landing page is reachable.
 
 ## Future improvements
 
